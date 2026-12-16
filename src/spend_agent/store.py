@@ -302,3 +302,64 @@ class Store:
 
     def imports(self) -> list[dict]:
         return [dict(r) for r in self.conn.execute("SELECT * FROM imports ORDER BY id")]
+
+    # Rules
+
+    def add_rule(self, pattern: str, category: str, merchant: str | None = None) -> int:
+        """Add a rule: descriptors containing `pattern` (case-insensitive) get `category`."""
+        pattern = " ".join(pattern.split())
+        if len(pattern) < 3:
+            raise ValueError("pattern must be at least 3 characters")
+        if not is_valid(category):
+            raise ValueError(f"unknown category: {category!r}")
+        try:
+            with self.conn:
+                cur = self.conn.execute(
+                    "INSERT INTO rules (pattern, category, merchant, created_at)"
+                    " VALUES (?, ?, ?, ?)",
+                    (pattern, category, merchant, _now()),
+                )
+        except sqlite3.IntegrityError:
+            raise ValueError(f"a rule for {pattern!r} already exists") from None
+        return cur.lastrowid
+
+    def list_rules(self) -> list[dict]:
+        return [dict(r) for r in self.conn.execute("SELECT * FROM rules ORDER BY id")]
+
+    def delete_rule(self, rule_id: int) -> bool:
+        with self.conn:
+            return self.conn.execute("DELETE FROM rules WHERE id = ?", (rule_id,)).rowcount == 1
+
+    def match_rules(self, include_categorized: bool = False) -> list[dict]:
+        """Which rule each transaction would get. The longest matching pattern wins, so
+        "UBER *EATS" beats "UBER"; ties go to the older rule."""
+        rules = sorted(self.list_rules(), key=lambda r: (-len(r["pattern"]), r["id"]))
+        if not rules:
+            return []
+        sql = "SELECT * FROM transactions"
+        if not include_categorized:
+            sql += " WHERE category IS NULL"
+        matches = []
+        for row in self.conn.execute(sql + " ORDER BY txn_date, id"):
+            desc = " ".join(row["description"].upper().split())
+            for rule in rules:
+                if rule["pattern"].upper() in desc:
+                    if rule["category"] != row["category"]:
+                        matches.append({"txn": _row_to_txn(row), "rule": rule})
+                    break
+        return matches
+
+    def apply_rules(self, dry_run: bool = True, include_categorized: bool = False) -> list[dict]:
+        """Match rules and, unless dry_run, write the categories (source='rule')."""
+        matches = self.match_rules(include_categorized)
+        if not dry_run:
+            by_rule: dict[int, list[int]] = {}
+            for m in matches:
+                by_rule.setdefault(m["rule"]["id"], []).append(m["txn"].id)
+            rules = {r["id"]: r for r in self.list_rules()}
+            for rule_id, ids in by_rule.items():
+                rule = rules[rule_id]
+                self.set_category(
+                    ids, rule["category"], source="rule", merchant=rule["merchant"], rule_id=rule_id
+                )
+        return matches
