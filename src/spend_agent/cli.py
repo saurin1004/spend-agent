@@ -3,6 +3,9 @@ import sys
 COMMANDS = {
     "synth": "Generate synthetic bank transactions with labels",
     "serve": "Run the MCP server over stdio (SPEND_DB, SPEND_IMPORT_DIR)",
+    "categorize": "Run the agent: rules, then LLM, with approval before writes",
+    "report": "Write a monthly spend report (Markdown)",
+    "eval": "Measure categorization accuracy on eval/labeled.csv",
 }
 
 
@@ -26,6 +29,18 @@ def main(argv: list[str] | None = None) -> int:
         from spend_agent.server import main as serve_main
 
         return serve_main()
+    if command == "categorize":
+        from spend_agent.runner import categorize_main
+
+        return categorize_main(rest)
+    if command == "report":
+        from spend_agent.runner import report_main
+
+        return report_main(rest)
+    if command == "eval":
+        from spend_agent.evaluate import main as eval_main
+
+        return eval_main(rest)
     print(f"unknown command: {command}\n\n{_usage()}", file=sys.stderr)
     return 2
 
