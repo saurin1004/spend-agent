@@ -304,7 +304,12 @@ CATALOG: tuple[Merchant, ...] = (
         profiles=P,
     ),
     Merchant(
-        "Best Buy", "Shopping", ("BEST BUY {n8}", "BESTBUY.COM {n9}"), (30, 600), per_month=0.3
+        "Best Buy",
+        "Shopping",
+        ("BEST BUY {n8}", "BESTBUY.COM {n9}"),
+        (30, 600),
+        per_month=0.3,
+        category_by_profile={"business": "Office & Supplies"},
     ),
     # Subscriptions
     Merchant(
@@ -599,7 +604,7 @@ CATALOG: tuple[Merchant, ...] = (
         "UPS", "Shipping", ("UPS*{n10}", "THE UPS STORE {n4}"), (12, 80), per_month=0.8, profiles=B
     ),
     Merchant(
-        "FedEx", "Shipping", ("FEDEX {n9}", "FEDEX OFFIC{n5}"), (14, 95), per_month=0.5, profiles=B
+        "FedEx", "Shipping", ("FEDEX {n9}", "FEDEX.COM {n9}"), (14, 95), per_month=0.5, profiles=B
     ),
 )
 
@@ -706,9 +711,9 @@ def generate(
         category = m.category_for(profile)
         rows.append(SynthTxn(when, render_descriptor(template, rng, when), cents, m.name, category))
         if m.name in REFUND_MERCHANTS and cents < 0 and rng.random() < REFUND_RATE:
+            # Refunds post under the same descriptor as the purchase.
             back = when + timedelta(days=rng.randint(3, 20))
-            desc = render_descriptor(template, rng, back)
-            rows.append(SynthTxn(back, desc, -cents, m.name, category))
+            rows.append(SynthTxn(back, rows[-1].description, -cents, m.name, category))
 
     for first in _month_starts(start, months):
         days = _days_in_month(first)
@@ -769,6 +774,44 @@ def write_labels_csv(rows: list[SynthTxn], path: Path) -> None:
             )
 
 
+def sample_eval_set(seed: int = 101, per_merchant: int = 3) -> list[tuple[str, SynthTxn]]:
+    """Stratified sample for the labeled eval set: up to `per_merchant` rows per merchant
+    per profile, refunds kept, drawn from a seed the dev data does not use."""
+    rng = random.Random(seed)
+    picked: list[tuple[str, SynthTxn]] = []
+    for profile in ("personal", "business"):
+        by_merchant: dict[str, list[SynthTxn]] = {}
+        for r in generate(profile, seed=seed):
+            by_merchant.setdefault(r.merchant, []).append(r)
+        for name in sorted(by_merchant):
+            rows = by_merchant[name]
+            refunds = [r for r in rows if name in REFUND_MERCHANTS and r.amount_cents > 0]
+            chosen = rng.sample(rows, min(per_merchant, len(rows)))
+            chosen += [r for r in refunds[:1] if r not in chosen]
+            picked += [(profile, r) for r in sorted(chosen, key=lambda r: r.date)]
+    return picked
+
+
+def write_eval_csv(path: Path, seed: int = 101, per_merchant: int = 3) -> int:
+    rows = sample_eval_set(seed, per_merchant)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["profile", "date", "description", "amount", "merchant", "category"])
+        for profile, r in rows:
+            w.writerow(
+                [
+                    profile,
+                    r.date.isoformat(),
+                    r.description,
+                    f"{r.amount_cents / 100:.2f}",
+                    r.merchant,
+                    r.category,
+                ]
+            )
+    return len(rows)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Generate synthetic bank transactions.")
     p.add_argument("--profile", choices=["personal", "business"], default="personal")
@@ -777,7 +820,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--format", choices=["signed", "debit_credit"], default="signed")
     p.add_argument("--out", type=Path, default=Path("data/synthetic"))
+    p.add_argument("--eval-set", type=Path, help="write the stratified labeled set here and exit")
     args = p.parse_args(argv)
+
+    if args.eval_set:
+        n = write_eval_csv(args.eval_set)
+        print(f"wrote {n} labeled rows to {args.eval_set}")
+        return 0
 
     rows = generate(args.profile, args.start, args.months, args.seed)
     bank = args.out / f"{args.profile}_bank.csv"

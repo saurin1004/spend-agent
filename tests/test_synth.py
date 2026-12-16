@@ -101,3 +101,37 @@ def test_debit_credit_format(tmp_path):
             assert row["Debit"] and not row["Credit"]
         else:
             assert row["Credit"] and not row["Debit"]
+
+
+def test_refund_reuses_purchase_descriptor():
+    rows = generate("personal", months=12, seed=3)
+    refunds = [
+        r
+        for r in rows
+        if r.merchant in {"Amazon", "Target", "Best Buy", "Etsy"} and r.amount_cents > 0
+    ]
+    purchases = {(r.description, -r.amount_cents) for r in rows if r.amount_cents < 0}
+    for r in refunds:
+        assert (r.description, r.amount_cents) in purchases
+
+
+def test_eval_set_covers_every_merchant_and_is_stable(tmp_path):
+    from spend_agent.synth import sample_eval_set, write_eval_csv
+
+    picked = sample_eval_set()
+    assert picked == sample_eval_set()
+    for profile in ("personal", "business"):
+        merchants = {r.merchant for r in generate(profile, seed=101)}
+        assert merchants == {r.merchant for p, r in picked if p == profile}
+    n = write_eval_csv(tmp_path / "labeled.csv")
+    assert n == len(picked)
+
+
+def test_committed_eval_set_matches_generator(tmp_path):
+    from pathlib import Path
+
+    from spend_agent.synth import write_eval_csv
+
+    write_eval_csv(tmp_path / "labeled.csv")
+    committed = Path(__file__).parent.parent / "eval" / "labeled.csv"
+    assert committed.read_text() == (tmp_path / "labeled.csv").read_text()
