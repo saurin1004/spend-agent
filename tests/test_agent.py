@@ -172,13 +172,29 @@ def test_skipped_keys_are_asked_again_once(setup):
     assert store.count(uncategorized_only=True) == 0
 
 
-def test_bad_json_retried_then_sent_to_review(setup):
+def test_unparseable_reply_bisects_down_to_single_merchants(setup):
     store, server, rows, _ = setup
     llm = FakeProvider(lambda s, u: "not json")
-    result, tracer = run_agent(server, llm, batch_size=1000)
-    assert len(llm.calls) == 2
+    result, tracer = run_agent(server, llm, batch_size=1000, max_steps=400)
+    # A batch of n merchants that never parses takes 2n - 1 calls, then goes to review.
+    assert len(llm.calls) == 2 * result.merchants - 1
     assert result.review_rows == len(rows)
-    assert sum(e["type"] == "llm_parse_error" for e in tracer.events) == 2
+    assert result.written_rows == 0
+
+
+def test_long_replies_cut_off_recover_by_splitting(setup):
+    store, server, rows, _ = setup
+    good = oracle(truth_by_descriptor(rows))
+
+    def truncates_big_batches(system, user):
+        reply = good(system, user)
+        return reply[: len(reply) // 2] if len(json.loads(user)["items"]) > 8 else reply
+
+    llm = FakeProvider(truncates_big_batches)
+    result, tracer = run_agent(server, llm, batch_size=30)
+    assert store.count(uncategorized_only=True) == 0
+    assert result.review_rows == 0
+    assert any(e["type"] == "llm_parse_error" for e in tracer.events)
 
 
 def test_provider_failure_skips_batch_and_continues(setup):

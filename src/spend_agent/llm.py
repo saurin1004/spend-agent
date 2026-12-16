@@ -132,10 +132,15 @@ class OllamaProvider:
         model: str = "gemma3:4b",
         host: str = "http://localhost:11434",
         client: httpx.Client | None = None,
+        num_ctx: int = 8192,
+        timeout: float = 600,
     ):
         self.model = model
         self.host = host.rstrip("/")
-        self.client = client or httpx.Client(timeout=300)
+        # Ollama's default context is small (4096 tokens in practice). A prompt plus a
+        # long JSON reply past that limit is cut off mid-object, so set it explicitly.
+        self.num_ctx = num_ctx
+        self.client = client or httpx.Client(timeout=timeout)
 
     def complete(self, system: str, user: str) -> LLMResponse:
         body = {
@@ -143,7 +148,7 @@ class OllamaProvider:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "format": "json",
             "stream": False,
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_ctx": self.num_ctx},
         }
         try:
             resp = self.client.post(f"{self.host}/api/chat", json=body)
@@ -157,6 +162,11 @@ class OllamaProvider:
             output_tokens=data.get("eval_count", 0),
             model=self.model,
         )
+
+
+# Merchants per LLM call. A small local model needs smaller batches to keep the
+# prompt and reply inside its context window and its JSON well-formed.
+DEFAULT_BATCH = {"gemini": 40, "ollama": 12, "fake": 40}
 
 
 class FakeProvider:
@@ -208,5 +218,6 @@ def from_env(name: str | None = None) -> Provider:
         return OllamaProvider(
             model=os.environ.get("OLLAMA_MODEL", "gemma3:4b"),
             host=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
+            num_ctx=int(os.environ.get("OLLAMA_NUM_CTX", "8192")),
         )
     raise ValueError(f"unknown LLM_PROVIDER {name!r}; use gemini or ollama")

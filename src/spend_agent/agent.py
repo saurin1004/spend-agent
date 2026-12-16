@@ -340,21 +340,30 @@ class Agent:
         return [{"key": k, **g} for k, g in sorted(groups.items())]
 
     def ask_llm(self, groups: list[dict]) -> dict[str, dict]:
-        """One LLM call for a batch, with retries; a reply that is not usable JSON is
-        retried once. Keys the model skipped are asked again once on their own."""
+        """Ask about a batch of merchants. Keys the model skipped are asked again once.
+        A reply that is not usable JSON is not resent as is (at temperature 0 it would
+        fail the same way, usually because the reply was too long): the batch is split
+        in half and each half is asked separately, down to single merchants."""
         keys = {g["key"] for g in groups}
-        answers: dict[str, dict] = {}
-        pending = groups
-        for _ in range(2):
+        try:
+            answers = parse_reply(self._complete(groups), keys)
+        except ValueError as e:
+            self.tracer.write(
+                {"type": "llm_parse_error", "error": str(e)[:200], "keys": len(groups)}
+            )
+            if len(groups) == 1:
+                return {}
+            mid = len(groups) // 2
+            return self.ask_llm(groups[:mid]) | self.ask_llm(groups[mid:])
+        missing = [g for g in groups if g["key"] not in answers]
+        if missing:
+            self.tracer.write({"type": "llm_missing_keys", "keys": len(missing)})
             try:
-                answers |= parse_reply(self._complete(pending), keys)
+                answers |= parse_reply(self._complete(missing), {g["key"] for g in missing})
             except ValueError as e:
                 self.tracer.write(
-                    {"type": "llm_parse_error", "error": str(e)[:200], "keys": len(pending)}
+                    {"type": "llm_parse_error", "error": str(e)[:200], "keys": len(missing)}
                 )
-            pending = [g for g in pending if g["key"] not in answers]
-            if not pending:
-                break
         return answers
 
     def _complete(self, groups: list[dict]) -> str:

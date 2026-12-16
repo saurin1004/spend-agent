@@ -93,6 +93,7 @@ def test_ollama_request_and_response():
     assert (res.text, res.input_tokens, res.output_tokens) == ("{}", 50, 3)
     assert seen["url"] == "http://localhost:11434/api/chat"
     assert seen["body"]["format"] == "json" and seen["body"]["stream"] is False
+    assert seen["body"]["options"]["num_ctx"] == 8192
 
 
 def test_ollama_down_is_retryable():
