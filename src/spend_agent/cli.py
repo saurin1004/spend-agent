@@ -1,13 +1,28 @@
-import argparse
+import sys
+
+COMMANDS = {
+    "synth": "Generate synthetic bank transactions with labels",
+}
+
+
+def _usage() -> str:
+    lines = ["usage: spend-agent <command> [options]", "", "commands:"]
+    lines += [f"  {name:<10} {desc}" for name, desc in COMMANDS.items()]
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="spend-agent")
-    parser.add_subparsers(dest="command")
-    args = parser.parse_args(argv)
-    if args.command is None:
-        parser.print_help()
-    return 0
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or argv[0] in ("-h", "--help"):
+        print(_usage())
+        return 0
+    command, rest = argv[0], argv[1:]
+    if command == "synth":
+        from spend_agent.synth import main as synth_main
+
+        return synth_main(rest)
+    print(f"unknown command: {command}\n\n{_usage()}", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":
