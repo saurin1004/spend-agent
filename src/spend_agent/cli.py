@@ -2,6 +2,7 @@ import sys
 
 COMMANDS = {
     "synth": "Generate synthetic bank transactions with labels",
+    "serve": "Run the MCP server over stdio (SPEND_DB, SPEND_IMPORT_DIR)",
 }
 
 
@@ -21,6 +22,10 @@ def main(argv: list[str] | None = None) -> int:
         from spend_agent.synth import main as synth_main
 
         return synth_main(rest)
+    if command == "serve":
+        from spend_agent.server import main as serve_main
+
+        return serve_main()
     print(f"unknown command: {command}\n\n{_usage()}", file=sys.stderr)
     return 2
 

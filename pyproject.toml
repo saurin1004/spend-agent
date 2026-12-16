@@ -5,6 +5,7 @@ description = "Transaction categorization agent and MCP server for spend reports
 requires-python = ">=3.11"
 dependencies = [
     "mcp>=2.3",
+    "mcp-types>=2.3",
     "python-dotenv>=1.0",
 ]
 
