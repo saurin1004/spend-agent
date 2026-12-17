@@ -17,7 +17,7 @@ Work in progress. See [docs/spec.md](docs/spec.md) for the plan.
 | MCP server (9 tools, stdio) | done |
 | Categorization agent with approval, step limit, retries, trace | done |
 | Monthly spend report | done |
-| Accuracy eval (generated and hard sets) | done; two Gemini runs pending the daily quota |
+| Accuracy eval (generated and hard sets) | done |
 | Rule suggestions from repeated LLM decisions | not started |
 
 ## Setup
@@ -125,25 +125,25 @@ every error are in `results/`.
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | generated | gemma3:4b (local) | personal | 87.5% | 87.5% | 0.0% | 8 |
 | generated | gemma3:4b (local) | business | 75.8% | 77.1% | 1.7% | 6 |
-| generated | Gemini 3.5 Flash | personal | pending (quota) | | | |
+| generated | Gemini 3.5 Flash | personal | 100.0% | 100.0% | 0.0% | 2 |
 | generated | Gemini 3.5 Flash | business | 100.0% | 100.0% | 0.0% | 2 |
 | hard | gemma3:4b (local) | personal | 67.2% | 67.2% | 0.0% | 5 |
 | hard | gemma3:4b (local) | business | 50.0% | 51.4% | 2.8% | 3 |
 | hard | Gemini 3.5 Flash | personal | 96.5% | 96.1% | 12.1% | 2 |
-| hard | Gemini 3.5 Flash | business | pending (quota) | | | |
+| hard | Gemini 3.5 Flash | business | 97.2% | 96.8% | 13.9% | 1 |
 
 Hard set by kind (share of rows right):
 
-| Kind | gemma3:4b personal | gemma3:4b business | Gemini personal |
-| --- | ---: | ---: | ---: |
-| truncated | 67% of 12 | 88% of 8 | 100% of 12 |
-| unknown (should go to review) | 0% of 7 | 0% of 6 | 100% of 7 |
-| amount | 89% of 9 | 60% of 5 | 100% of 9 |
-| profile | 67% of 6 | 60% of 5 | 67% of 6 |
-| credit | 67% of 6 | 33% of 3 | 100% of 6 |
-| foreign | 86% of 7 | 50% of 2 | 100% of 7 |
-| aggregator | 60% of 5 | 20% of 5 | 100% of 5 |
-| transfer | 100% of 6 | 100% of 2 | 100% of 6 |
+| Kind | gemma3:4b personal | gemma3:4b business | Gemini personal | Gemini business |
+| --- | ---: | ---: | ---: | ---: |
+| truncated | 67% of 12 | 88% of 8 | 100% of 12 | 100% of 8 |
+| unknown (should go to review) | 0% of 7 | 0% of 6 | 100% of 7 | 83% of 6 |
+| amount | 89% of 9 | 60% of 5 | 100% of 9 | 100% of 5 |
+| profile | 67% of 6 | 60% of 5 | 67% of 6 | 100% of 5 |
+| credit | 67% of 6 | 33% of 3 | 100% of 6 | 100% of 3 |
+| foreign | 86% of 7 | 50% of 2 | 100% of 7 | 100% of 2 |
+| aggregator | 60% of 5 | 20% of 5 | 100% of 5 | 100% of 5 |
+| transfer | 100% of 6 | 100% of 2 | 100% of 6 | 100% of 2 |
 
 What the results show:
 
@@ -154,6 +154,9 @@ What the results show:
   unidentifiable personal charges (`SQ *JMC LLC`, `CHECK 1043`, ...) to review.
   The local model guessed a category for all 13 across both profiles, mostly
   Fees & Interest or Income, which would quietly misfile them.
+- **Gemini's one business error was also a should-review row.** It sent 5 of
+  6 unidentifiable business charges to review and filed
+  `WIRE TYPE:INTL OUT ID:88213` as Transfers.
 - **The profile rule is the one Gemini also misses.** Its two errors were
   `STAPLES` and `ZOOM.US` for a person, labeled Shopping and Subscriptions,
   answered as business categories. On an earlier complete run it missed
@@ -171,12 +174,12 @@ What the results show:
 Running on the free tier: Gemini answered HTTP 503 "high demand" often enough
 that two profiles lost whole batches after 6 retries, and repeated retries then
 used up the daily quota (HTTP 429). The eval reports rows lost to provider
-failures separately from model errors, and those runs are marked pending above
-rather than scored. Quota errors now fail fast instead of retrying. The request
+failures separately from model errors; those two runs were not scored and were
+rerun the next day with 8 attempts, with no rows lost. Quota errors now fail fast instead of retrying. The request
 names `gemini-3.5-flash`; the API reports `gemini-3.6-flash` as the serving
 version.
 
-Next steps: finish the two pending Gemini runs, run each setting several times
+Next steps: run each setting several times
 and report the spread, store each proposal's confidence to tune the review
 threshold, and generate rules from repeated LLM answers so later months need
 fewer calls.

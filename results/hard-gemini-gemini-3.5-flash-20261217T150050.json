@@ -1,0 +1,108 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash",
+  "date": "2026-12-17",
+  "set": "hard",
+  "batch_size": 40,
+  "profiles": [
+    {
+      "profile": "business",
+      "rows": 36,
+      "merchant_keys": 36,
+      "accuracy": 0.9722,
+      "precision": 0.9677,
+      "review_rate": 0.1389,
+      "provider_failed_rows": 0,
+      "llm_calls": 1,
+      "input_tokens": 2728,
+      "output_tokens": 1628,
+      "steps": 32,
+      "seconds": 542.1,
+      "stopped": null,
+      "per_category": {
+        "Advertising": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Income": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Needs Review": {
+          "rows": 6,
+          "recall": 0.833,
+          "review": 5
+        },
+        "Office & Supplies": {
+          "rows": 4,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Professional Services": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Shipping": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Software & SaaS": {
+          "rows": 15,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Transfers": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        }
+      },
+      "per_kind": {
+        "aggregator": {
+          "rows": 5,
+          "accuracy": 1.0
+        },
+        "amount": {
+          "rows": 5,
+          "accuracy": 1.0
+        },
+        "credit": {
+          "rows": 3,
+          "accuracy": 1.0
+        },
+        "foreign": {
+          "rows": 2,
+          "accuracy": 1.0
+        },
+        "profile": {
+          "rows": 5,
+          "accuracy": 1.0
+        },
+        "transfer": {
+          "rows": 2,
+          "accuracy": 1.0
+        },
+        "truncated": {
+          "rows": 8,
+          "accuracy": 1.0
+        },
+        "unknown": {
+          "rows": 6,
+          "accuracy": 0.833
+        }
+      },
+      "errors": [
+        {
+          "truth": "Needs Review",
+          "predicted": "Transfers",
+          "description": "WIRE TYPE:INTL OUT ID:88213",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

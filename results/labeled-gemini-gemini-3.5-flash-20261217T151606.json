@@ -1,0 +1,98 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash",
+  "date": "2026-12-17",
+  "set": "labeled",
+  "batch_size": 40,
+  "profiles": [
+    {
+      "profile": "personal",
+      "rows": 144,
+      "merchant_keys": 79,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "review_rate": 0.0,
+      "provider_failed_rows": 0,
+      "llm_calls": 2,
+      "input_tokens": 7452,
+      "output_tokens": 3542,
+      "steps": 55,
+      "seconds": 419.4,
+      "stopped": null,
+      "per_category": {
+        "Dining": {
+          "rows": 21,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Entertainment": {
+          "rows": 8,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Fees & Interest": {
+          "rows": 6,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Groceries": {
+          "rows": 12,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Health": {
+          "rows": 12,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Income": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Insurance": {
+          "rows": 6,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Rent & Mortgage": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Shopping": {
+          "rows": 14,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Subscriptions": {
+          "rows": 15,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Transfers": {
+          "rows": 12,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Transportation": {
+          "rows": 12,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Travel": {
+          "rows": 11,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Utilities": {
+          "rows": 9,
+          "recall": 1.0,
+          "review": 0
+        }
+      },
+      "per_kind": {},
+      "errors": []
+    }
+  ]
+}
