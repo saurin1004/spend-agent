@@ -72,7 +72,7 @@ class GeminiProvider:
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-flash-latest",
+        model: str = "gemini-3.5-flash",
         rpm: float = 5,
         client: httpx.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
@@ -220,7 +220,7 @@ def from_env(name: str | None = None) -> Provider:
     if name == "gemini":
         return GeminiProvider(
             api_key=os.environ.get("GEMINI_API_KEY", ""),
-            model=os.environ.get("GEMINI_MODEL", "gemini-flash-latest"),
+            model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"),
             rpm=float(os.environ.get("GEMINI_RPM", "5")),
         )
     if name == "ollama":

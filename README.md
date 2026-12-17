@@ -17,7 +17,7 @@ Work in progress. See [docs/spec.md](docs/spec.md) for the plan.
 | MCP server (9 tools, stdio) | done |
 | Categorization agent with approval, step limit, retries, trace | done |
 | Monthly spend report | done |
-| Accuracy eval | done for the local model; Gemini pending an API key |
+| Accuracy eval | done for both providers |
 | Rule suggestions from repeated LLM decisions | not started |
 
 ## Setup
@@ -117,10 +117,21 @@ error are in `results/`.
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | gemma3:4b (Ollama, M1 8 GB) | personal | 87.5% | 87.5% | 0.0% | 7 | 9,558 / 3,600 | 373 s |
 | gemma3:4b (Ollama, M1 8 GB) | business | 78.3% | 79.7% | 1.7% | 6 | 8,088 / 3,104 | 278 s |
-| Gemini Flash (free tier) | both | not run yet | | | | | |
+| Gemini 3.5 Flash (free tier) | personal | 100.0% | 100.0% | 0.0% | 2 | 7,358 / 3,570 | 182 s |
+| Gemini 3.5 Flash (free tier) | business | 100.0% | 100.0% | 0.0% | 2 | 6,330 / 3,094 | 195 s |
 
-264 rows took 13 LLM calls because rows are grouped into 147 merchant keys and
-sent 12 keys per call.
+264 rows took 13 LLM calls with the local model (12 merchant keys per call) and 4
+with Gemini (40 per call), because rows are grouped into 147 merchant keys first.
+Gemini time is mostly free-tier spacing (12 s between calls) and retries: 4 of 8
+attempts got HTTP 503 "high demand" and succeeded on backoff. The request named
+`gemini-3.5-flash`; the API reported `gemini-3.6-flash` as the serving version.
+
+Gemini got every row right, including the cases the local model missed (business
+Amazon and Best Buy, Stripe payouts, `VZWRLSS*APOCC VISB`). The set no longer
+separates strong models: descriptors are clean, merchants are well known, and
+the category definitions in the prompt settle the ambiguous cases. A harder set
+is the next step: truncated and garbled descriptors, small local merchants with
+no recognizable name, and rows whose category depends on the amount.
 
 What the local model gets wrong:
 
@@ -138,9 +149,9 @@ What the local model gets wrong:
   with confidence above 0.5. Saving each proposal's confidence in the results is
   needed to pick a better threshold.
 
-Next steps, measured against this baseline: run Gemini Flash, add the profile
-rule to the prompt as an explicit instruction, and try rules generated from
-high-agreement LLM answers.
+Next steps: a harder labeled set (above), store each proposal's confidence to
+tune the review threshold, and rules generated from repeated LLM answers so
+later months need fewer calls.
 
 ## Merchant normalization
 
