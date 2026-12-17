@@ -1,3 +1,4 @@
+import logging
 import sys
 
 COMMANDS = {
@@ -17,6 +18,8 @@ def _usage() -> str:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    # httpx logs every request at INFO; the trace already records each call.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     if not argv or argv[0] in ("-h", "--help"):
         print(_usage())
         return 0

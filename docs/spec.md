@@ -49,15 +49,39 @@ Out of scope for v1: bank API connections (Plaid etc.), multi-currency, splits
    2. normalize merchant names and send the rest to an LLM in batches, with a
       fixed category list and a "needs review" option,
    3. show proposed bulk changes and wait for human approval before writing,
-   4. optionally propose new rules from repeated LLM decisions,
+   4. optionally propose new rules from repeated LLM decisions (not built yet),
    5. write a monthly spend report (Markdown).
    Guards: a step limit, retries with backoff on tool and LLM errors, and a
    JSONL trace of every tool call (name, arguments, result size, latency, error).
    The LLM provider sits behind a small interface so a fake provider can be used
    in tests and other providers can be swapped in.
 5. **Evaluate** – run the agent on the labeled set and report accuracy overall
-   and per category, the share decided by rules vs LLM, the "needs review" rate,
-   LLM calls and cost per 100 transactions.
+   and per category, the "needs review" rate, LLM calls and tokens.
+
+## Agent design decisions
+
+- **Fixed plan, LLM for judgment only.** The agent runs the same steps every
+  time and the LLM only answers "which merchant and category is this?". Letting
+  the model choose tools would cost more calls (the free Gemini tier allows a
+  few per minute), make runs differ from one another, and mix planning errors
+  into the accuracy number. Every read and write still goes through MCP tools.
+- **One question per merchant, not per row.** Rows are grouped by merchant key
+  and each key is sent once with up to three example descriptors and amounts.
+  A year of data has about 800 rows but about 110 keys.
+- **Writes need approval.** Rule results and LLM proposals are shown as a table
+  first; the user accepts all, none, or skips rows by number. Proposals below a
+  confidence threshold, or with a category outside the list, go to review
+  instead of being written.
+- **Failure handling.** Rate limits and server errors retry with exponential
+  backoff (or Retry-After). A reply that is not valid JSON is not resent as is:
+  at temperature 0 it would fail the same way, usually because it was too long,
+  so the batch is split in half and retried. A provider that refuses a batch
+  sends that batch to review and the run continues. Server tool errors
+  (bad input) are not retried; transport errors are.
+- **Providers.** Gemini Flash on the free tier and a local model through Ollama.
+  Ollama's default context window (4096 tokens) cut off replies to 40-merchant
+  batches mid-JSON during the first live run, so the context is set to 8192 and
+  local batches are smaller (12 merchants).
 
 ## Categories
 

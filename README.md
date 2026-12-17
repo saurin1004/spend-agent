@@ -15,8 +15,10 @@ Work in progress. See [docs/spec.md](docs/spec.md) for the plan.
 | CSV import and SQLite store | done |
 | Merchant normalization, rules, spend summaries | done |
 | MCP server (9 tools, stdio) | done |
-| Categorization agent | not started |
-| Accuracy eval | not started |
+| Categorization agent with approval, step limit, retries, trace | done |
+| Monthly spend report | done |
+| Accuracy eval | done for the local model; Gemini pending an API key |
+| Rule suggestions from repeated LLM decisions | not started |
 
 ## Setup
 
@@ -70,6 +72,75 @@ Design notes:
 - `import_csv` only reads files under `SPEND_IMPORT_DIR`. Bad input comes back
   as a tool error the model can read and correct; unexpected exceptions do not
   leak details.
+
+## Agent
+
+```bash
+# one-time: free key from Google AI Studio into .env (GEMINI_API_KEY), or use the local model
+.venv/bin/spend-agent categorize --import personal_bank.csv --profile personal
+.venv/bin/spend-agent categorize --provider ollama --profile business
+.venv/bin/spend-agent report --month 2025-03
+```
+
+The agent starts the MCP server as a subprocess and does every read and write
+through its tools:
+
+1. preview rules, ask, apply
+2. load uncategorized rows and group them by merchant key
+3. ask the LLM about each merchant once, in batches, with the category list and
+   a "Needs Review" answer; low-confidence or off-list answers go to review
+4. show the proposed changes as a table and ask before writing
+   (`y`, `n`, or numbers to skip; `--yes` approves everything)
+5. write approved changes with `source=llm`, grouped by merchant and category
+
+Every tool and LLM call is one step; the run stops at `--max-steps` (default
+200). LLM calls retry with exponential backoff on rate limits, server errors and
+empty replies. A reply that is not valid JSON is split in half and retried
+instead of being resent unchanged. Each step is written to `traces/*.jsonl` with
+latency, token counts and errors. Design decisions are in
+[docs/spec.md](docs/spec.md#agent-design-decisions).
+
+Providers sit behind one `complete(system, user)` interface (`llm.py`):
+
+- `gemini`: Gemini Flash over REST, free tier, calls spaced to `GEMINI_RPM`
+- `ollama`: a local model (default `gemma3:4b`), no key and no cost
+- `fake`: canned answers for tests
+
+## Results
+
+Labeled set: 264 synthetic rows (144 personal, 120 business), no rules, every
+proposal approved. Accuracy counts a row sent to review as not correct;
+precision leaves review rows out. Full output, per-category recall and every
+error are in `results/`.
+
+| Model | Profile | Accuracy | Precision | Review rate | LLM calls | Tokens in/out | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| gemma3:4b (Ollama, M1 8 GB) | personal | 87.5% | 87.5% | 0.0% | 7 | 9,558 / 3,600 | 373 s |
+| gemma3:4b (Ollama, M1 8 GB) | business | 78.3% | 79.7% | 1.7% | 6 | 8,088 / 3,104 | 278 s |
+| Gemini Flash (free tier) | both | not run yet | | | | | |
+
+264 rows took 13 LLM calls because rows are grouped into 147 merchant keys and
+sent 12 keys per call.
+
+What the local model gets wrong:
+
+- Profile context is ignored. Amazon and Best Buy for the business profile are
+  Office & Supplies by the labeling rules; the model says Shopping on all 7 rows
+  even though the prompt states the profile: 7 of the 24 wrong business rows.
+- Payouts read as fees: `STRIPE TRANSFER` became Fees & Interest and a client
+  payment from "HALCYON HEALTH" became Health. Income recall on business is
+  1 of 6.
+- Near-miss categories: airlines as Transportation instead of Travel, Steam as
+  Subscriptions, Walgreens as Groceries, Clipper transit cards as Utilities,
+  credit card autopay as Fees & Interest.
+- Confidence is not useful for routing yet: the 0.5 review threshold sent 2 of
+  264 rows to review while 12-22% of rows were wrong, so wrong answers came back
+  with confidence above 0.5. Saving each proposal's confidence in the results is
+  needed to pick a better threshold.
+
+Next steps, measured against this baseline: run Gemini Flash, add the profile
+rule to the prompt as an explicit instruction, and try rules generated from
+high-agreement LLM answers.
 
 ## Merchant normalization
 
