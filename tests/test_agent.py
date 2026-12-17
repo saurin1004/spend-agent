@@ -209,6 +209,7 @@ def test_provider_failure_skips_batch_and_continues(setup):
 
     result, tracer = run_agent(server, FakeProvider(respond), batch_size=10)
     assert any(e["type"] == "batch_skipped" for e in tracer.events)
+    assert result.provider_failed_rows == result.review_rows > 0
     assert result.review_rows > 0
     assert result.written_rows == len(rows) - result.review_rows
 

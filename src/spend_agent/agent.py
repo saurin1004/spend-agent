@@ -170,6 +170,7 @@ class RunResult:
     approved_rows: int = 0
     written_rows: int = 0
     review_rows: int = 0
+    provider_failed_rows: int = 0  # in batches the provider never answered (also in review)
     llm_calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
@@ -262,6 +263,7 @@ class Agent:
         batch_size: int = 40,
         min_confidence: float = 0.5,
         llm_attempts: int = 4,
+        llm_base_delay: float = 2.0,
         sleep: Callable[[float], None] = time.sleep,
     ):
         self.tools = tools
@@ -271,6 +273,7 @@ class Agent:
         self.batch_size = batch_size
         self.min_confidence = min_confidence
         self.llm_attempts = llm_attempts
+        self.llm_base_delay = llm_base_delay
         self.sleep = sleep
         self.result = RunResult()
 
@@ -385,6 +388,7 @@ class Agent:
             res = with_retries(
                 lambda: self.llm.complete(system, user),
                 attempts=self.llm_attempts,
+                base_delay=self.llm_base_delay,
                 sleep=self.sleep,
                 on_retry=on_retry,
             )
@@ -417,6 +421,7 @@ class Agent:
             except LLMError as e:
                 # The provider is down or refusing: leave this batch for review, keep going.
                 answers = {}
+                self.result.provider_failed_rows += sum(len(g["ids"]) for g in batch)
                 self.tracer.write(
                     {"type": "batch_skipped", "error": str(e)[:300], "keys": len(batch)}
                 )

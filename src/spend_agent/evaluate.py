@@ -62,6 +62,8 @@ async def eval_profile(
     batch_size: int,
     max_steps: int,
     trace: Path | None,
+    llm_attempts: int = 4,
+    llm_base_delay: float = 2.0,
 ) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         write_bank_csv(sorted(rows, key=lambda r: (r.date, r.description)), Path(tmp) / "bank.csv")
@@ -70,7 +72,14 @@ async def eval_profile(
         start = time.perf_counter()
         async with Client(build_server(store, tmp)) as client:
             steps = Steps(max_steps, Tracer(trace))
-            agent = Agent(Tools(client, steps), llm, profile=profile, batch_size=batch_size)
+            agent = Agent(
+                Tools(client, steps),
+                llm,
+                profile=profile,
+                batch_size=batch_size,
+                llm_attempts=llm_attempts,
+                llm_base_delay=llm_base_delay,
+            )
             result = await agent.run()
         seconds = time.perf_counter() - start
 
@@ -104,6 +113,7 @@ async def eval_profile(
         "accuracy": round(correct / n, 4),
         "precision": round(correct / decided, 4) if decided else None,
         "review_rate": round(review / n, 4),
+        "provider_failed_rows": result.provider_failed_rows,
         "llm_calls": result.llm_calls,
         "input_tokens": result.input_tokens,
         "output_tokens": result.output_tokens,
@@ -141,6 +151,13 @@ def to_markdown(run: dict) -> str:
             f"{p['output_tokens']} | {p['seconds']}s |"
         )
     for p in run["profiles"]:
+        if p.get("provider_failed_rows"):
+            lines += [
+                "",
+                f"{p['profile']}: {p['provider_failed_rows']} rows were in batches the provider "
+                "never answered; they count as review, not as model errors.",
+            ]
+    for p in run["profiles"]:
         if p["errors"]:
             lines += ["", f"Errors, {p['profile']}:", ""]
             lines += [
@@ -161,7 +178,14 @@ async def _run(args) -> int:
         print(f"{profile}: {len(labeled[profile])} rows ...", flush=True)
         profiles.append(
             await eval_profile(
-                profile, labeled[profile], llm, args.batch_size, args.max_steps, trace
+                profile,
+                labeled[profile],
+                llm,
+                args.batch_size,
+                args.max_steps,
+                trace,
+                llm_attempts=args.llm_attempts,
+                llm_base_delay=args.llm_base_delay,
             )
         )
     run = {
@@ -188,5 +212,9 @@ def main(argv: list[str]) -> int:
     )
     p.add_argument("--batch-size", type=int, help="merchants per LLM call (default per provider)")
     p.add_argument("--max-steps", type=int, default=300)
+    p.add_argument("--llm-attempts", type=int, default=6, help="tries per LLM call")
+    p.add_argument(
+        "--llm-base-delay", type=float, default=10.0, help="first backoff in seconds, then doubles"
+    )
     p.add_argument("--out", default="results")
     return asyncio.run(_run(p.parse_args(argv)))
