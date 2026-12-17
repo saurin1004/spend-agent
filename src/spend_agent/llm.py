@@ -52,6 +52,9 @@ def _raise_for_status(resp: httpx.Response, provider: str) -> None:
         return
     retry_after = resp.headers.get("retry-after")
     retryable = resp.status_code == 429 or resp.status_code >= 500
+    if resp.status_code == 429 and "quota" in resp.text.lower():
+        # A used-up daily quota does not recover within a run; a per-minute limit does.
+        retryable = False
     raise LLMError(
         f"{provider} HTTP {resp.status_code}: {resp.text[:300]}",
         retryable=retryable,

@@ -175,3 +175,13 @@ def test_empty_replies_are_retryable_errors():
     with pytest.raises(LLMError) as e:
         provider.complete("s", "u")
     assert e.value.retryable
+
+
+def test_quota_exhausted_is_not_retried():
+    body = {
+        "error": {"code": 429, "message": "You exceeded your current quota, please check your plan"}
+    }
+    provider = gemini_with(lambda r: httpx.Response(429, json=body))
+    with pytest.raises(LLMError) as e:
+        provider.complete("s", "u")
+    assert not e.value.retryable
