@@ -1,0 +1,437 @@
+{
+  "provider": "ollama",
+  "model": "gemma3:4b",
+  "date": "2026-12-16",
+  "set": "hard",
+  "batch_size": 12,
+  "profiles": [
+    {
+      "profile": "personal",
+      "rows": 58,
+      "merchant_keys": 58,
+      "accuracy": 0.6724,
+      "precision": 0.6724,
+      "review_rate": 0.0,
+      "provider_failed_rows": 0,
+      "llm_calls": 5,
+      "input_tokens": 6027,
+      "output_tokens": 2614,
+      "steps": 63,
+      "seconds": 197.7,
+      "stopped": null,
+      "per_category": {
+        "Dining": {
+          "rows": 7,
+          "recall": 0.714,
+          "review": 0
+        },
+        "Entertainment": {
+          "rows": 1,
+          "recall": 0.0,
+          "review": 0
+        },
+        "Fees & Interest": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Groceries": {
+          "rows": 6,
+          "recall": 0.333,
+          "review": 0
+        },
+        "Health": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Income": {
+          "rows": 3,
+          "recall": 0.667,
+          "review": 0
+        },
+        "Needs Review": {
+          "rows": 7,
+          "recall": 0.0,
+          "review": 0
+        },
+        "Shopping": {
+          "rows": 8,
+          "recall": 0.75,
+          "review": 0
+        },
+        "Subscriptions": {
+          "rows": 10,
+          "recall": 0.9,
+          "review": 0
+        },
+        "Transfers": {
+          "rows": 6,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Transportation": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Travel": {
+          "rows": 3,
+          "recall": 0.667,
+          "review": 0
+        }
+      },
+      "per_kind": {
+        "aggregator": {
+          "rows": 5,
+          "accuracy": 0.6
+        },
+        "amount": {
+          "rows": 9,
+          "accuracy": 0.889
+        },
+        "credit": {
+          "rows": 6,
+          "accuracy": 0.667
+        },
+        "foreign": {
+          "rows": 7,
+          "accuracy": 0.857
+        },
+        "profile": {
+          "rows": 6,
+          "accuracy": 0.667
+        },
+        "transfer": {
+          "rows": 6,
+          "accuracy": 1.0
+        },
+        "truncated": {
+          "rows": 12,
+          "accuracy": 0.667
+        },
+        "unknown": {
+          "rows": 7,
+          "accuracy": 0.0
+        }
+      },
+      "errors": [
+        {
+          "truth": "Groceries",
+          "predicted": "Transportation",
+          "description": "TRDR JOE #552 OAKLND",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Professional Services",
+          "description": "SQ *JMC LLC",
+          "count": 1
+        },
+        {
+          "truth": "Income",
+          "predicted": "Fees & Interest",
+          "description": "INTEREST PAYMENT",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Software & SaaS",
+          "description": "GITHUB, INC.",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Dining",
+          "description": "SFWY 1711",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Fees & Interest",
+          "description": "POS DEBIT 4417",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Utilities",
+          "description": "CHPTL 2231",
+          "count": 1
+        },
+        {
+          "truth": "Shopping",
+          "predicted": "Office & Supplies",
+          "description": "STAPLES 00044121",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Shopping",
+          "description": "PURCHASE AUTHORIZED ON 04/26 S385116",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Shopping",
+          "description": "COSTCO WHSE #0481",
+          "count": 1
+        },
+        {
+          "truth": "Shopping",
+          "predicted": "Income",
+          "description": "AMAZON.COM*REFUND 7Y2KD",
+          "count": 1
+        },
+        {
+          "truth": "Entertainment",
+          "predicted": "Shopping",
+          "description": "PAYPAL *STEAM GAMES",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Fees & Interest",
+          "description": "CHECKCARD 0530 A8812",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Fees & Interest",
+          "description": "PAYPAL *7HB2K9",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Shopping",
+          "description": "CSTCO WHS 0481",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Shopping",
+          "description": "TST* 0423",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Shopping",
+          "description": "SQ *MKT 2",
+          "count": 1
+        },
+        {
+          "truth": "Travel",
+          "predicted": "Transportation",
+          "description": "SNCF INTERNET PARIS FRA",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Fees & Interest",
+          "description": "CHECK 1043",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "profile": "business",
+      "rows": 36,
+      "merchant_keys": 36,
+      "accuracy": 0.5,
+      "precision": 0.5143,
+      "review_rate": 0.0278,
+      "provider_failed_rows": 0,
+      "llm_calls": 3,
+      "input_tokens": 3701,
+      "output_tokens": 1626,
+      "steps": 36,
+      "seconds": 118.1,
+      "stopped": null,
+      "per_category": {
+        "Advertising": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Income": {
+          "rows": 2,
+          "recall": 0.5,
+          "review": 0
+        },
+        "Needs Review": {
+          "rows": 6,
+          "recall": 0.0,
+          "review": 0
+        },
+        "Office & Supplies": {
+          "rows": 4,
+          "recall": 0.5,
+          "review": 0
+        },
+        "Professional Services": {
+          "rows": 3,
+          "recall": 0.333,
+          "review": 0
+        },
+        "Shipping": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Software & SaaS": {
+          "rows": 15,
+          "recall": 0.533,
+          "review": 1
+        },
+        "Transfers": {
+          "rows": 2,
+          "recall": 1.0,
+          "review": 0
+        }
+      },
+      "per_kind": {
+        "aggregator": {
+          "rows": 5,
+          "accuracy": 0.2
+        },
+        "amount": {
+          "rows": 5,
+          "accuracy": 0.6
+        },
+        "credit": {
+          "rows": 3,
+          "accuracy": 0.333
+        },
+        "foreign": {
+          "rows": 2,
+          "accuracy": 0.5
+        },
+        "profile": {
+          "rows": 5,
+          "accuracy": 0.6
+        },
+        "transfer": {
+          "rows": 2,
+          "accuracy": 1.0
+        },
+        "truncated": {
+          "rows": 8,
+          "accuracy": 0.875
+        },
+        "unknown": {
+          "rows": 6,
+          "accuracy": 0.0
+        }
+      },
+      "errors": [
+        {
+          "truth": "Needs Review",
+          "predicted": "Income",
+          "description": "SQ *KJ ENTERPRISES",
+          "count": 1
+        },
+        {
+          "truth": "Software & SaaS",
+          "predicted": "Needs Review",
+          "description": "GTHB INC",
+          "count": 1
+        },
+        {
+          "truth": "Office & Supplies",
+          "predicted": "Shopping",
+          "description": "AMZN Mktp US*9QK2L",
+          "count": 1
+        },
+        {
+          "truth": "Income",
+          "predicted": "Fees & Interest",
+          "description": "STRIPE REFUND RE-88K2",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Fees & Interest",
+          "description": "ACH DEBIT WEB 77120934",
+          "count": 1
+        },
+        {
+          "truth": "Office & Supplies",
+          "predicted": "Shopping",
+          "description": "BEST BUY 00011221",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Transfers",
+          "description": "PAYPAL *QWX55",
+          "count": 1
+        },
+        {
+          "truth": "Software & SaaS",
+          "predicted": "Subscriptions",
+          "description": "FS *SKETCH",
+          "count": 1
+        },
+        {
+          "truth": "Software & SaaS",
+          "predicted": "Subscriptions",
+          "description": "APPLE.COM/BILL",
+          "count": 1
+        },
+        {
+          "truth": "Software & SaaS",
+          "predicted": "Subscriptions",
+          "description": "ZOOM.US 888-799-9666",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Income",
+          "description": "DEPOSIT 4471",
+          "count": 1
+        },
+        {
+          "truth": "Professional Services",
+          "predicted": "Subscriptions",
+          "description": "PAYPAL *FIVERR",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Income",
+          "description": "CHECK 2210",
+          "count": 1
+        },
+        {
+          "truth": "Professional Services",
+          "predicted": "Income",
+          "description": "UPWORK REFUND 4471",
+          "count": 1
+        },
+        {
+          "truth": "Software & SaaS",
+          "predicted": "Subscriptions",
+          "description": "OPENAI *CHATGPT SUBSCR",
+          "count": 1
+        },
+        {
+          "truth": "Needs Review",
+          "predicted": "Transfers",
+          "description": "WIRE TYPE:INTL OUT ID:88213",
+          "count": 1
+        },
+        {
+          "truth": "Software & SaaS",
+          "predicted": "Subscriptions",
+          "description": "CANVA* I04411",
+          "count": 1
+        },
+        {
+          "truth": "Software & SaaS",
+          "predicted": "Subscriptions",
+          "description": "2CO.COM*NORDVPN",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

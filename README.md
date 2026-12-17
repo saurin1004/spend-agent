@@ -17,7 +17,7 @@ Work in progress. See [docs/spec.md](docs/spec.md) for the plan.
 | MCP server (9 tools, stdio) | done |
 | Categorization agent with approval, step limit, retries, trace | done |
 | Monthly spend report | done |
-| Accuracy eval | done for both providers |
+| Accuracy eval (generated and hard sets) | done; two Gemini runs pending the daily quota |
 | Rule suggestions from repeated LLM decisions | not started |
 
 ## Setup
@@ -108,50 +108,78 @@ Providers sit behind one `complete(system, user)` interface (`llm.py`):
 
 ## Results
 
-Labeled set: 264 synthetic rows (144 personal, 120 business), no rules, every
-proposal approved. Accuracy counts a row sent to review as not correct;
-precision leaves review rows out. Full output, per-category recall and every
-error are in `results/`.
+Two labeled sets, no rules, every proposal approved:
 
-| Model | Profile | Accuracy | Precision | Review rate | LLM calls | Tokens in/out | Time |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| gemma3:4b (Ollama, M1 8 GB) | personal | 87.5% | 87.5% | 0.0% | 7 | 9,558 / 3,600 | 373 s |
-| gemma3:4b (Ollama, M1 8 GB) | business | 78.3% | 79.7% | 1.7% | 6 | 8,088 / 3,104 | 278 s |
-| Gemini 3.5 Flash (free tier) | personal | 100.0% | 100.0% | 0.0% | 2 | 7,358 / 3,570 | 182 s |
-| Gemini 3.5 Flash (free tier) | business | 100.0% | 100.0% | 0.0% | 2 | 6,330 / 3,094 | 195 s |
+- **generated**: 264 synthetic rows (144 personal, 120 business), see
+  [eval/README.md](eval/README.md)
+- **hard**: 94 hand-written rows (58 personal, 36 business) with truncated
+  descriptors, unidentifiable charges, profile- and amount-dependent categories,
+  credits, transfers, foreign and processor-hidden merchants
 
-264 rows took 13 LLM calls with the local model (12 merchant keys per call) and 4
-with Gemini (40 per call), because rows are grouped into 147 merchant keys first.
-Gemini time is mostly free-tier spacing (12 s between calls) and retries: 4 of 8
-attempts got HTTP 503 "high demand" and succeeded on backoff. The request named
-`gemini-3.5-flash`; the API reported `gemini-3.6-flash` as the serving version.
+Accuracy counts a row as correct only if it got its label; for rows labeled
+Needs Review that means the agent sent them to review. Precision is accuracy on
+the rows the agent decided. Full output, per-category and per-kind scores, and
+every error are in `results/`.
 
-Gemini got every row right, including the cases the local model missed (business
-Amazon and Best Buy, Stripe payouts, `VZWRLSS*APOCC VISB`). The set no longer
-separates strong models: descriptors are clean, merchants are well known, and
-the category definitions in the prompt settle the ambiguous cases. A harder set
-is the next step: truncated and garbled descriptors, small local merchants with
-no recognizable name, and rows whose category depends on the amount.
+| Set | Model | Profile | Accuracy | Precision | Review rate | LLM calls |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| generated | gemma3:4b (local) | personal | 87.5% | 87.5% | 0.0% | 8 |
+| generated | gemma3:4b (local) | business | 75.8% | 77.1% | 1.7% | 6 |
+| generated | Gemini 3.5 Flash | personal | pending (quota) | | | |
+| generated | Gemini 3.5 Flash | business | 100.0% | 100.0% | 0.0% | 2 |
+| hard | gemma3:4b (local) | personal | 67.2% | 67.2% | 0.0% | 5 |
+| hard | gemma3:4b (local) | business | 50.0% | 51.4% | 2.8% | 3 |
+| hard | Gemini 3.5 Flash | personal | 96.5% | 96.1% | 12.1% | 2 |
+| hard | Gemini 3.5 Flash | business | pending (quota) | | | |
 
-What the local model gets wrong:
+Hard set by kind (share of rows right):
 
-- Profile context is ignored. Amazon and Best Buy for the business profile are
-  Office & Supplies by the labeling rules; the model says Shopping on all 7 rows
-  even though the prompt states the profile: 7 of the 24 wrong business rows.
-- Payouts read as fees: `STRIPE TRANSFER` became Fees & Interest and a client
-  payment from "HALCYON HEALTH" became Health. Income recall on business is
-  1 of 6.
-- Near-miss categories: airlines as Transportation instead of Travel, Steam as
-  Subscriptions, Walgreens as Groceries, Clipper transit cards as Utilities,
-  credit card autopay as Fees & Interest.
-- Confidence is not useful for routing yet: the 0.5 review threshold sent 2 of
-  264 rows to review while 12-22% of rows were wrong, so wrong answers came back
-  with confidence above 0.5. Saving each proposal's confidence in the results is
-  needed to pick a better threshold.
+| Kind | gemma3:4b personal | gemma3:4b business | Gemini personal |
+| --- | ---: | ---: | ---: |
+| truncated | 67% of 12 | 88% of 8 | 100% of 12 |
+| unknown (should go to review) | 0% of 7 | 0% of 6 | 100% of 7 |
+| amount | 89% of 9 | 60% of 5 | 100% of 9 |
+| profile | 67% of 6 | 60% of 5 | 67% of 6 |
+| credit | 67% of 6 | 33% of 3 | 100% of 6 |
+| foreign | 86% of 7 | 50% of 2 | 100% of 7 |
+| aggregator | 60% of 5 | 20% of 5 | 100% of 5 |
+| transfer | 100% of 6 | 100% of 2 | 100% of 6 |
 
-Next steps: a harder labeled set (above), store each proposal's confidence to
-tune the review threshold, and rules generated from repeated LLM answers so
-later months need fewer calls.
+What the results show:
+
+- **The hard set separates the models; the generated one does not.** Gemini
+  gets the generated set right, so it can no longer show progress. On the hard
+  set the local model drops to 50-67%.
+- **Knowing when not to answer is the biggest gap.** Gemini sent all 7
+  unidentifiable personal charges (`SQ *JMC LLC`, `CHECK 1043`, ...) to review.
+  The local model guessed a category for all 13 across both profiles, mostly
+  Fees & Interest or Income, which would quietly misfile them.
+- **The profile rule is the one Gemini also misses.** Its two errors were
+  `STAPLES` and `ZOOM.US` for a person, labeled Shopping and Subscriptions,
+  answered as business categories. On an earlier complete run it missed
+  `STAPLES` and labeled `TST* 0423` Dining, which turned out right and led to a
+  label fix (see eval/README.md). Answers vary between runs at temperature 0, so
+  one run per setting is a rough number.
+- **Local model on the generated set:** all 7 business Amazon and Best Buy rows
+  went to Shopping instead of Office & Supplies (7 of its 29 business errors);
+  Stripe payouts and client payments read as fees or Health (Income recall 1 of
+  6); airlines as Transportation, Walgreens as Groceries, card autopay as fees.
+- **Confidence is not a usable signal for the local model.** Its 0.5 review
+  threshold caught none of the 13 should-review rows on the hard set; the one
+  row it did send to review was `GTHB INC` (GitHub), which it could have named.
+
+Running on the free tier: Gemini answered HTTP 503 "high demand" often enough
+that two profiles lost whole batches after 6 retries, and repeated retries then
+used up the daily quota (HTTP 429). The eval reports rows lost to provider
+failures separately from model errors, and those runs are marked pending above
+rather than scored. Quota errors now fail fast instead of retrying. The request
+names `gemini-3.5-flash`; the API reports `gemini-3.6-flash` as the serving
+version.
+
+Next steps: finish the two pending Gemini runs, run each setting several times
+and report the spread, store each proposal's confidence to tune the review
+threshold, and generate rules from repeated LLM answers so later months need
+fewer calls.
 
 ## Merchant normalization
 

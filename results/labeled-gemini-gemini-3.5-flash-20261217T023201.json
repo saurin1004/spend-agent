@@ -1,0 +1,560 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash",
+  "date": "2026-12-16",
+  "set": "labeled",
+  "batch_size": 40,
+  "profiles": [
+    {
+      "profile": "personal",
+      "rows": 144,
+      "merchant_keys": 79,
+      "accuracy": 0.5278,
+      "precision": 1.0,
+      "review_rate": 0.4722,
+      "provider_failed_rows": 68,
+      "llm_calls": 1,
+      "input_tokens": 3816,
+      "output_tokens": 1813,
+      "steps": 32,
+      "seconds": 360.2,
+      "stopped": null,
+      "per_category": {
+        "Dining": {
+          "rows": 21,
+          "recall": 0.524,
+          "review": 10
+        },
+        "Entertainment": {
+          "rows": 8,
+          "recall": 0.375,
+          "review": 5
+        },
+        "Fees & Interest": {
+          "rows": 6,
+          "recall": 0.5,
+          "review": 3
+        },
+        "Groceries": {
+          "rows": 12,
+          "recall": 0.25,
+          "review": 9
+        },
+        "Health": {
+          "rows": 12,
+          "recall": 0.75,
+          "review": 3
+        },
+        "Income": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Insurance": {
+          "rows": 6,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Rent & Mortgage": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Shopping": {
+          "rows": 14,
+          "recall": 0.714,
+          "review": 4
+        },
+        "Subscriptions": {
+          "rows": 15,
+          "recall": 0.4,
+          "review": 9
+        },
+        "Transfers": {
+          "rows": 12,
+          "recall": 0.167,
+          "review": 10
+        },
+        "Transportation": {
+          "rows": 12,
+          "recall": 0.5,
+          "review": 6
+        },
+        "Travel": {
+          "rows": 11,
+          "recall": 0.727,
+          "review": 3
+        },
+        "Utilities": {
+          "rows": 9,
+          "recall": 0.333,
+          "review": 6
+        }
+      },
+      "per_kind": {},
+      "errors": [
+        {
+          "truth": "Utilities",
+          "predicted": "Needs Review",
+          "description": "VZWRLSS*APOCC VISB",
+          "count": 3
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "UBER *EATS PENDING",
+          "count": 3
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "NETFLIX.COM",
+          "count": 2
+        },
+        {
+          "truth": "Entertainment",
+          "predicted": "Needs Review",
+          "description": "TM *TICKETMASTER",
+          "count": 2
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "ZELLE TO J SMITH ON 01/07",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "VENMO *J SMITH",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "SPOTIFY PD9I7IRTGY",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "NETFLIX.COM LOS GATOS CA",
+          "count": 1
+        },
+        {
+          "truth": "Shopping",
+          "predicted": "Needs Review",
+          "description": "TARGET 48511081 AUSTIN TX",
+          "count": 1
+        },
+        {
+          "truth": "Transportation",
+          "predicted": "Needs Review",
+          "description": "SHELL OIL 11691518210",
+          "count": 1
+        },
+        {
+          "truth": "Health",
+          "predicted": "Needs Review",
+          "description": "WALGREENS #95346",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "STARBUCKS #54486 DENVER CO",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "ONLINE TRANSFER TO SAV ...4130",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "SPOTIFY P4M4HWLIQ6",
+          "count": 1
+        },
+        {
+          "truth": "Entertainment",
+          "predicted": "Needs Review",
+          "description": "STEAMGAMES.COM 1712944001",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "TRADER JOE'S #448 OAKLAND CA",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "WHOLE FOODS MARKET #14835",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "NYTIMES*NYTIMES 0479",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "SAFEWAY #0290 BROOKLYN NY",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "ONLINE TRANSFER TO SAV ...3518",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "VENMO PAYMENT 1567238027",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "ZELLE TO MARIA GARCIA ON 04/11",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "SAFEWAY #4800 SAN FRANCISCO CA",
+          "count": 1
+        },
+        {
+          "truth": "Fees & Interest",
+          "predicted": "Needs Review",
+          "description": "MONTHLY SERVICE FEE",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "TRADER JOE S #445",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "TRADER JOE'S #691 SAN FRANCISCO CA",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "Spotify USA",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "WHOLEFDS SAN #29759",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "NYTIMES*NYTIMES 0918",
+          "count": 1
+        },
+        {
+          "truth": "Shopping",
+          "predicted": "Needs Review",
+          "description": "TARGET 83080486 DENVER CO",
+          "count": 1
+        },
+        {
+          "truth": "Transportation",
+          "predicted": "Needs Review",
+          "description": "UBER *TRIP 4TEXM26YK",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "SWEETGREEN DENVER",
+          "count": 1
+        },
+        {
+          "truth": "Health",
+          "predicted": "Needs Review",
+          "description": "WALGREENS STORE AUSTIN TX",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "ZELLE TO SAM NGUYEN ON 06/12",
+          "count": 1
+        },
+        {
+          "truth": "Utilities",
+          "predicted": "Needs Review",
+          "description": "PGANDE WEB ONLINE 87413959",
+          "count": 1
+        },
+        {
+          "truth": "Travel",
+          "predicted": "Needs Review",
+          "description": "UNITED 7611351105488",
+          "count": 1
+        },
+        {
+          "truth": "Shopping",
+          "predicted": "Needs Review",
+          "description": "TARGET.COM *053941",
+          "count": 1
+        },
+        {
+          "truth": "Fees & Interest",
+          "predicted": "Needs Review",
+          "description": "OVERDRAFT FEE FOR A 512555",
+          "count": 1
+        },
+        {
+          "truth": "Entertainment",
+          "predicted": "Needs Review",
+          "description": "STEAMGAMES.COM 5505638278",
+          "count": 1
+        },
+        {
+          "truth": "Health",
+          "predicted": "Needs Review",
+          "description": "WALGREENS STORE SEATTLE WA",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "SWEETGREEN OAKLAND",
+          "count": 1
+        },
+        {
+          "truth": "Utilities",
+          "predicted": "Needs Review",
+          "description": "PG&E/EZ-PAY 15428686",
+          "count": 1
+        },
+        {
+          "truth": "Shopping",
+          "predicted": "Needs Review",
+          "description": "TARGET 15870102 AUSTIN TX",
+          "count": 1
+        },
+        {
+          "truth": "Entertainment",
+          "predicted": "Needs Review",
+          "description": "STEAM PURCHASE",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "STARBUCKS #41808 OAKLAND CA",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "TST* SHAKE SHACK AUSTIN TX",
+          "count": 1
+        },
+        {
+          "truth": "Utilities",
+          "predicted": "Needs Review",
+          "description": "PGANDE WEB ONLINE 70866365",
+          "count": 1
+        },
+        {
+          "truth": "Subscriptions",
+          "predicted": "Needs Review",
+          "description": "NYTIMES*NYTIMES 3015",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "STARBUCKS #72295 BROOKLYN NY",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "SAFEWAY #7009 DENVER CO",
+          "count": 1
+        },
+        {
+          "truth": "Fees & Interest",
+          "predicted": "Needs Review",
+          "description": "OVERDRAFT FEE FOR A 320195",
+          "count": 1
+        },
+        {
+          "truth": "Transportation",
+          "predicted": "Needs Review",
+          "description": "UBER *TRIP T79EQ2JZF",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "ONLINE TRANSFER TO SAV ...3859",
+          "count": 1
+        },
+        {
+          "truth": "Transportation",
+          "predicted": "Needs Review",
+          "description": "SHELL OIL 02027703035",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "VENMO PAYMENT 6188946666",
+          "count": 1
+        },
+        {
+          "truth": "Transportation",
+          "predicted": "Needs Review",
+          "description": "UBER *TRIP HELP.UBER.COM",
+          "count": 1
+        },
+        {
+          "truth": "Groceries",
+          "predicted": "Needs Review",
+          "description": "WHOLE FOODS MARKET #20364",
+          "count": 1
+        },
+        {
+          "truth": "Transfers",
+          "predicted": "Needs Review",
+          "description": "PAYMENT TO CHASE CARD ENDING IN 8235",
+          "count": 1
+        },
+        {
+          "truth": "Dining",
+          "predicted": "Needs Review",
+          "description": "TST* SWEETGREEN JER",
+          "count": 1
+        },
+        {
+          "truth": "Transportation",
+          "predicted": "Needs Review",
+          "description": "SHELL SERVICE STATION",
+          "count": 1
+        },
+        {
+          "truth": "Travel",
+          "predicted": "Needs Review",
+          "description": "UNITED 1427790740011",
+          "count": 1
+        },
+        {
+          "truth": "Travel",
+          "predicted": "Needs Review",
+          "description": "UNITED AIRLINES 3713411837",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "profile": "business",
+      "rows": 120,
+      "merchant_keys": 68,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "review_rate": 0.0,
+      "provider_failed_rows": 0,
+      "llm_calls": 2,
+      "input_tokens": 6424,
+      "output_tokens": 3095,
+      "steps": 52,
+      "seconds": 215.6,
+      "stopped": null,
+      "per_category": {
+        "Advertising": {
+          "rows": 8,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Dining": {
+          "rows": 18,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Fees & Interest": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Income": {
+          "rows": 6,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Insurance": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Office & Supplies": {
+          "rows": 13,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Professional Services": {
+          "rows": 7,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Rent & Mortgage": {
+          "rows": 3,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Shipping": {
+          "rows": 9,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Software & SaaS": {
+          "rows": 21,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Transfers": {
+          "rows": 6,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Transportation": {
+          "rows": 6,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Travel": {
+          "rows": 8,
+          "recall": 1.0,
+          "review": 0
+        },
+        "Utilities": {
+          "rows": 9,
+          "recall": 1.0,
+          "review": 0
+        }
+      },
+      "per_kind": {},
+      "errors": []
+    }
+  ]
+}
