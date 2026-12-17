@@ -207,8 +207,8 @@ For each item return:
   not tell you what was bought
 - confidence: 0 to 1
 
-Money in (positive amounts) from a shopping merchant is a refund and keeps the
-merchant's category. Reply with only a JSON object: {{"results": [...]}}"""
+Money in from a merchant you would otherwise pay (a refund or a reversed fee) keeps
+that merchant's category. Reply with only a JSON object: {{"results": [...]}}"""
 
 
 def build_user_prompt(groups: list[dict]) -> str:

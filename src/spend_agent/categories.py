@@ -28,22 +28,30 @@ NON_SPEND: frozenset[str] = frozenset({"Income", "Transfers"})
 
 # One line per category. The labeled set follows these, and the agent prompt uses them.
 GUIDE: dict[str, str] = {
-    "Income": "Payroll, client payments, payment processor payouts.",
-    "Transfers": "Moves between own accounts, credit card payments, Venmo/Zelle to people.",
+    "Income": (
+        "Payroll, client payments, payment processor payouts (and refunds paid back to"
+        " customers), interest earned, card rewards, tax refunds."
+    ),
+    "Transfers": (
+        "Moves between own accounts, credit card payments, money sent to people (Venmo,"
+        " Zelle, Cash App), ATM cash, brokerage contributions."
+    ),
     "Rent & Mortgage": "Home rent or mortgage; office or coworking rent for a business.",
     "Utilities": "Power, gas, water, internet, phone.",
     "Groceries": "Supermarkets and warehouse clubs.",
     "Dining": "Restaurants, cafes, food delivery.",
     "Transportation": "Rideshare, transit, fuel, parking.",
-    "Travel": "Flights, hotels, short-term rentals.",
-    "Shopping": "General retail and marketplaces for personal use.",
-    "Subscriptions": "Personal media and app subscriptions.",
+    "Travel": "Flights, long-distance trains, hotels, short-term rentals.",
+    "Shopping": "General retail, electronics and marketplaces for personal use.",
+    "Subscriptions": "Personal media, app and software subscriptions, memberships.",
     "Health": "Pharmacy, doctors, gyms.",
     "Insurance": "Auto, renters, home, business insurance premiums.",
     "Entertainment": "Movies, events, games.",
     "Fees & Interest": "Bank fees, overdraft, foreign transaction fees, interest charged.",
-    "Software & SaaS": "Business software, cloud hosting, developer tools.",
-    "Office & Supplies": "Office supplies and equipment for a business, incl. marketplace orders.",
+    "Software & SaaS": "Software, cloud hosting and developer tools paid by a business.",
+    "Office & Supplies": (
+        "Office supplies, electronics and equipment for a business, incl. marketplace orders."
+    ),
     "Advertising": "Paid ads on search and social platforms.",
     "Professional Services": "Accounting, legal, contractors and freelancers.",
     "Shipping": "Postage and parcel carriers.",
