@@ -1,0 +1,95 @@
+profile,date,description,amount,merchant,category,kind
+personal,2025-02-03,TRDR JOE #552 OAKLND,-48.21,Trader Joe's,Groceries,truncated
+personal,2025-02-09,WHLFDS MKT 10234,-67.90,Whole Foods,Groceries,truncated
+personal,2025-03-14,SFWY 1711,-22.45,Safeway,Groceries,truncated
+personal,2025-03-02,BLUE BTL CF,-6.50,Blue Bottle Coffee,Dining,truncated
+personal,2025-04-11,CHPTL 2231,-14.85,Chipotle,Dining,truncated
+personal,2025-04-19,STRBCKS 08812,-5.75,Starbucks,Dining,truncated
+personal,2025-05-06,WLGRNS 04471,-19.32,Walgreens,Health,truncated
+personal,2025-05-21,CVS/PHRM 0921,-11.08,CVS,Health,truncated
+personal,2025-06-02,NTFLX.COM,-15.49,Netflix,Subscriptions,truncated
+personal,2025-06-15,SPTFY USA,-11.99,Spotify,Subscriptions,truncated
+personal,2025-07-08,TGT 00012938,-54.10,Target,Shopping,truncated
+personal,2025-07-22,CSTCO WHS 0481,-212.66,Costco,Groceries,truncated
+personal,2025-02-17,SQ *JMC LLC,-42.00,Unknown,Needs Review,unknown
+personal,2025-03-23,POS DEBIT 4417,-18.50,Unknown,Needs Review,unknown
+personal,2025-04-27,PURCHASE AUTHORIZED ON 04/26 S385116,-73.12,Unknown,Needs Review,unknown
+personal,2025-05-30,CHECKCARD 0530 A8812,-9.99,Unknown,Needs Review,unknown
+personal,2025-06-24,PAYPAL *7HB2K9,-35.00,Unknown,Needs Review,unknown
+personal,2025-08-03,TST* 0423,-61.40,Unknown,Needs Review,unknown
+personal,2025-09-12,SQ *MKT 2,-14.00,Unknown,Needs Review,unknown
+personal,2025-10-18,CHECK 1043,-400.00,Unknown,Needs Review,unknown
+personal,2025-02-11,APPLE.COM/BILL,-2.99,Apple iCloud,Subscriptions,amount
+personal,2025-03-19,APPLE STORE R102 SAN FRANCISCO CA,-1299.00,Apple Store,Shopping,amount
+personal,2025-04-03,AMAZON PRIME*2K4LM,-14.99,Amazon Prime,Subscriptions,amount
+personal,2025-04-09,AMZN Mktp US*7Y2KD,-36.48,Amazon,Shopping,amount
+personal,2025-05-13,COSTCO GAS #0481,-58.20,Costco Gas,Transportation,amount
+personal,2025-05-13,COSTCO WHSE #0481,-186.34,Costco,Groceries,amount
+personal,2025-06-18,UBER *ONE MEMBERSHIP,-9.99,Uber One,Subscriptions,amount
+personal,2025-08-21,GOOGLE *Google One,-2.99,Google One,Subscriptions,amount
+personal,2025-09-05,GOOGLE *Pixel Store,-499.00,Google Store,Shopping,amount
+personal,2025-02-17,ADOBE *CREATIVE CLD,-59.99,Adobe,Subscriptions,profile
+personal,2025-03-08,"GITHUB, INC.",-4.00,GitHub,Subscriptions,profile
+personal,2025-04-22,STAPLES 00044121,-28.70,Staples,Shopping,profile
+personal,2025-06-03,BEST BUY 00011221,-349.99,Best Buy,Shopping,profile
+personal,2025-07-21,ZOOM.US 888-799-9666,-15.99,Zoom,Subscriptions,profile
+personal,2025-09-10,DROPBOX*8KQ2,-11.99,Dropbox,Subscriptions,profile
+personal,2025-02-28,INTEREST PAYMENT,3.12,Bank interest,Income,credit
+personal,2025-03-31,CASH REWARD REDEMPTION,25.00,Card rewards,Income,credit
+personal,2025-04-14,REVERSAL MONTHLY SERVICE FEE,12.00,Bank fee reversal,Fees & Interest,credit
+personal,2025-05-19,AMAZON.COM*REFUND 7Y2KD,36.48,Amazon,Shopping,credit
+personal,2025-06-27,UNITED AIRLINES REFUND 0162,312.40,United Airlines,Travel,credit
+personal,2025-08-12,IRS TREAS 310 TAX REF,842.00,IRS tax refund,Income,credit
+personal,2025-02-05,APPLE CASH SENT MONEY,-40.00,Apple Cash,Transfers,transfer
+personal,2025-03-12,CASH APP*JOHN D,-25.00,Cash App,Transfers,transfer
+personal,2025-04-01,PAYPAL TRANSFER,-200.00,PayPal,Transfers,transfer
+personal,2025-05-07,ATM WITHDRAWAL 0042 MAIN ST,-100.00,ATM,Transfers,transfer
+personal,2025-06-11,ROBINHOOD DEBITS,-500.00,Robinhood,Transfers,transfer
+personal,2025-07-25,AMEX EPAYMENT ACH PMT,-842.11,Amex card payment,Transfers,transfer
+personal,2025-09-14,PRET A MANGER LONDON GBR,-8.40,Pret A Manger,Dining,foreign
+personal,2025-09-15,TFL TRAVEL CH,-7.80,Transport for London,Transportation,foreign
+personal,2025-09-16,SNCF INTERNET PARIS FRA,-89.00,SNCF,Travel,foreign
+personal,2025-09-16,BOLT.EU/O/2509161,-12.30,Bolt,Transportation,foreign
+personal,2025-09-17,CARREFOUR CITY PARIS,-23.10,Carrefour,Groceries,foreign
+personal,2025-09-18,HOTEL LE MARAIS PARIS,-310.00,Hotel,Travel,foreign
+personal,2025-09-18,FOREIGN TXN FEE,-9.30,Foreign transaction fee,Fees & Interest,foreign
+personal,2025-03-26,SP * ALLBIRDS,-98.00,Allbirds,Shopping,aggregator
+personal,2025-05-25,PAYPAL *STEAM GAMES,-19.99,Steam,Entertainment,aggregator
+personal,2025-07-30,SQ *SIGHTGLASS COFFEE,-5.50,Sightglass Coffee,Dining,aggregator
+personal,2025-08-08,TST* NOPALITO,-48.20,Nopalito,Dining,aggregator
+business,2025-02-04,GOOG*GSUITE_NRTHBM,-14.40,Google Workspace,Software & SaaS,truncated
+business,2025-03-08,GTHB INC,-4.00,GitHub,Software & SaaS,truncated
+business,2025-04-17,ADBE*CRTV CLD,-59.99,Adobe,Software & SaaS,truncated
+business,2025-05-12,STPLS 0004412,-63.20,Staples,Office & Supplies,truncated
+business,2025-06-20,FDX 778812341,-34.70,FedEx,Shipping,truncated
+business,2025-07-03,USPS PO 05123,-18.15,USPS,Shipping,truncated
+business,2025-08-26,BNCH ACCTG,-249.00,Bench Accounting,Professional Services,truncated
+business,2025-09-11,LNKDN*ADS 8812,-145.00,LinkedIn Ads,Advertising,truncated
+business,2025-02-25,SQ *KJ ENTERPRISES,-120.00,Unknown,Needs Review,unknown
+business,2025-04-02,ACH DEBIT WEB 77120934,-310.00,Unknown,Needs Review,unknown
+business,2025-06-07,PAYPAL *QWX55,-48.00,Unknown,Needs Review,unknown
+business,2025-08-14,DEPOSIT 4471,850.00,Unknown,Needs Review,unknown
+business,2025-10-01,CHECK 2210,-1250.00,Unknown,Needs Review,unknown
+business,2025-11-19,WIRE TYPE:INTL OUT ID:88213,-2300.00,Unknown,Needs Review,unknown
+business,2025-03-03,AMAZON WEB SERVICES,-182.40,AWS,Software & SaaS,amount
+business,2025-03-17,AMZN Mktp US*9QK2L,-64.10,Amazon,Office & Supplies,amount
+business,2025-05-02,GOOGLE *CLOUD 4K2J,-96.20,Google Cloud,Software & SaaS,amount
+business,2025-05-09,GOOGLE *ADS4471029,-410.00,Google Ads,Advertising,amount
+business,2025-07-15,APPLE.COM/BILL,-99.00,Apple Developer Program,Software & SaaS,amount
+business,2025-02-17,ADOBE *CREATIVE CLD,-59.99,Adobe,Software & SaaS,profile
+business,2025-04-22,STAPLES 00044121,-28.70,Staples,Office & Supplies,profile
+business,2025-06-03,BEST BUY 00011221,-349.99,Best Buy,Office & Supplies,profile
+business,2025-07-21,ZOOM.US 888-799-9666,-15.99,Zoom,Software & SaaS,profile
+business,2025-09-10,DROPBOX*8KQ2,-11.99,Dropbox,Software & SaaS,profile
+business,2025-03-27,STRIPE REFUND RE-88K2,-120.00,Stripe customer refund,Income,credit
+business,2025-06-30,INTEREST EARNED,4.87,Bank interest,Income,credit
+business,2025-10-09,UPWORK REFUND 4471,150.00,Upwork,Professional Services,credit
+business,2025-03-15,ONLINE TRANSFER TO CHK ...4410,-1500.00,Owner transfer,Transfers,transfer
+business,2025-08-01,VENMO CASHOUT,420.00,Venmo,Transfers,transfer
+business,2025-11-12,HETZNER ONLINE GMBH,-41.20,Hetzner,Software & SaaS,foreign
+business,2025-11-20,CANVA* I04411,-12.99,Canva,Software & SaaS,foreign
+business,2025-04-11,PADDLE.NET* LINEAR,-8.00,Linear,Software & SaaS,aggregator
+business,2025-06-16,FS *SKETCH,-10.00,Sketch,Software & SaaS,aggregator
+business,2025-08-19,PAYPAL *FIVERR,-75.00,Fiverr,Professional Services,aggregator
+business,2025-12-02,2CO.COM*NORDVPN,-59.88,NordVPN,Software & SaaS,aggregator
+business,2025-10-21,OPENAI *CHATGPT SUBSCR,-20.00,OpenAI,Software & SaaS,aggregator

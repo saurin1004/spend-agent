@@ -20,6 +20,7 @@ import json
 import tempfile
 import time
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -32,20 +33,30 @@ from spend_agent.server import build_server
 from spend_agent.store import Store
 from spend_agent.synth import SynthTxn, write_bank_csv
 
-LABELED = Path(__file__).resolve().parents[2] / "eval" / "labeled.csv"
+EVAL_DIR = Path(__file__).resolve().parents[2] / "eval"
+LABELED = EVAL_DIR / "labeled.csv"
+HARD = EVAL_DIR / "hard.csv"
 
 
-def load_labeled(path: Path = LABELED) -> dict[str, list[SynthTxn]]:
-    by_profile: dict[str, list[SynthTxn]] = defaultdict(list)
+@dataclass(frozen=True)
+class LabeledTxn(SynthTxn):
+    # What makes the row hard (hard set only). A label of "Needs Review" means the
+    # descriptor does not say what was bought; the right outcome is review.
+    kind: str = ""
+
+
+def load_labeled(path: Path = LABELED) -> dict[str, list[LabeledTxn]]:
+    by_profile: dict[str, list[LabeledTxn]] = defaultdict(list)
     with path.open() as f:
         for r in csv.DictReader(f):
             by_profile[r["profile"]].append(
-                SynthTxn(
+                LabeledTxn(
                     date=date.fromisoformat(r["date"]),
                     description=r["description"],
                     amount_cents=round(float(r["amount"]) * 100),
                     merchant=r["merchant"],
                     category=r["category"],
+                    kind=r.get("kind", ""),
                 )
             )
     return dict(by_profile)
@@ -57,7 +68,7 @@ def _key(when: str, description: str, amount: float) -> tuple[str, str, int]:
 
 async def eval_profile(
     profile: str,
-    rows: list[SynthTxn],
+    rows: list[LabeledTxn],
     llm: Provider,
     batch_size: int,
     max_steps: int,
@@ -83,25 +94,29 @@ async def eval_profile(
             result = await agent.run()
         seconds = time.perf_counter() - start
 
-    labels: dict[tuple, list[str]] = defaultdict(list)
+    labels: dict[tuple, list[LabeledTxn]] = defaultdict(list)
     for r in rows:
-        labels[_key(r.date.isoformat(), r.description, r.amount_cents / 100)].append(r.category)
+        labels[_key(r.date.isoformat(), r.description, r.amount_cents / 100)].append(r)
     stored = store.search(limit=500)
     assert len(stored) == len(rows), "every labeled row should be imported"
 
-    correct = review = 0
+    correct = review = correct_decided = 0
     per_cat: dict[str, Counter] = defaultdict(Counter)
+    per_kind: dict[str, Counter] = defaultdict(Counter)
     confusions: Counter = Counter()
     for t in stored:
-        truth = labels[_key(t.txn_date.isoformat(), t.description, t.amount_cents / 100)].pop()
-        got = t.category or NEEDS_REVIEW
+        label = labels[_key(t.txn_date.isoformat(), t.description, t.amount_cents / 100)].pop()
+        truth, got = label.category, t.category or NEEDS_REVIEW
         per_cat[truth]["rows"] += 1
-        if got == truth:
-            correct += 1
-            per_cat[truth]["correct"] += 1
-        elif got == NEEDS_REVIEW:
+        per_kind[label.kind]["rows"] += 1
+        if got == NEEDS_REVIEW:
             review += 1
             per_cat[truth]["review"] += 1
+        if got == truth:
+            correct += 1
+            correct_decided += got != NEEDS_REVIEW
+            per_cat[truth]["correct"] += 1
+            per_kind[label.kind]["correct"] += 1
         else:
             confusions[(truth, got, t.description)] += 1
     n = len(stored)
@@ -111,7 +126,7 @@ async def eval_profile(
         "rows": n,
         "merchant_keys": result.merchants,
         "accuracy": round(correct / n, 4),
-        "precision": round(correct / decided, 4) if decided else None,
+        "precision": round(correct_decided / decided, 4) if decided else None,
         "review_rate": round(review / n, 4),
         "provider_failed_rows": result.provider_failed_rows,
         "llm_calls": result.llm_calls,
@@ -128,6 +143,11 @@ async def eval_profile(
             }
             for c, v in sorted(per_cat.items())
         },
+        "per_kind": {
+            k: {"rows": v["rows"], "accuracy": round(v["correct"] / v["rows"], 3)}
+            for k, v in sorted(per_kind.items())
+            if k
+        },
         "errors": [
             {"truth": t, "predicted": p, "description": d, "count": k}
             for (t, p, d), k in confusions.most_common()
@@ -137,7 +157,7 @@ async def eval_profile(
 
 def to_markdown(run: dict) -> str:
     lines = [
-        f"## {run['provider']} / {run['model']} ({run['date']})",
+        f"## {run.get('set', 'labeled')}: {run['provider']} / {run['model']} ({run['date']})",
         "",
         "| Profile | Rows | Accuracy | Precision | Review rate | LLM calls | Tokens in/out"
         " | Time |",
@@ -150,6 +170,19 @@ def to_markdown(run: dict) -> str:
             f"{p['review_rate']:.1%} | {p['llm_calls']} | {p['input_tokens']}/"
             f"{p['output_tokens']} | {p['seconds']}s |"
         )
+    kinds = sorted({k for p in run["profiles"] for k in p.get("per_kind", {})})
+    if kinds:
+        lines += [
+            "",
+            "| Kind | " + " | ".join(p["profile"] for p in run["profiles"]) + " |",
+            "| --- |" + " ---: |" * len(run["profiles"]),
+        ]
+        for k in kinds:
+            cells = []
+            for p in run["profiles"]:
+                v = p.get("per_kind", {}).get(k)
+                cells.append(f"{v['accuracy']:.0%} of {v['rows']}" if v else "")
+            lines.append(f"| {k} | " + " | ".join(cells) + " |")
     for p in run["profiles"]:
         if p.get("provider_failed_rows"):
             lines += [
@@ -170,11 +203,12 @@ def to_markdown(run: dict) -> str:
 async def _run(args) -> int:
     llm = from_env(args.provider)
     args.batch_size = args.batch_size or DEFAULT_BATCH.get(llm.name, 40)
-    labeled = load_labeled()
+    labeled = load_labeled(args.set)
+    set_name = args.set.stem
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
     profiles = []
     for profile in args.profiles:
-        trace = Path("traces") / f"eval-{llm.name}-{profile}-{stamp}.jsonl"
+        trace = Path("traces") / f"eval-{set_name}-{llm.name}-{profile}-{stamp}.jsonl"
         print(f"{profile}: {len(labeled[profile])} rows ...", flush=True)
         profiles.append(
             await eval_profile(
@@ -192,10 +226,12 @@ async def _run(args) -> int:
         "provider": llm.name,
         "model": llm.model,
         "date": date.today().isoformat(),
+        "set": set_name,
         "batch_size": args.batch_size,
         "profiles": profiles,
     }
-    out = Path(args.out) / f"{llm.name}-{llm.model.replace(':', '_')}-{stamp}.json"
+    model = llm.model.replace(":", "_")
+    out = Path(args.out) / f"{set_name}-{llm.name}-{model}-{stamp}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(run, indent=2))
     print(to_markdown(run))
@@ -207,6 +243,9 @@ def main(argv: list[str]) -> int:
     load_dotenv(Path.cwd() / ".env")
     p = argparse.ArgumentParser(prog="spend-agent eval")
     p.add_argument("--provider", choices=["gemini", "ollama"], default=None)
+    p.add_argument(
+        "--set", type=Path, default=LABELED, help="labeled CSV (eval/hard.csv for the hard set)"
+    )
     p.add_argument(
         "--profiles", nargs="+", default=["personal", "business"], choices=["personal", "business"]
     )

@@ -32,3 +32,35 @@ during the row-by-row review:
 Hard cases kept on purpose: `VZWRLSS*APOCC VISB` (Verizon), `1LIFE HEALTHCARE`
 (One Medical), `FACEBK *<ref>` (Meta ads), `UBER *TRIP` vs `UBER *EATS`,
 `GOOGLE *YouTubePremium` vs `GOOGLE *ADS` vs `GOOGLE *GSUITE`.
+
+# Hard set
+
+`hard.csv` has 94 rows (58 personal, 36 business), written and labeled by hand,
+for cases the generated set does not cover. Gemini 3.5 Flash scored 100% on the
+generated set, so it no longer separated strong models. Each row has a `kind`:
+
+| Kind | Rows | What makes it hard |
+| --- | ---: | --- |
+| truncated | 20 | Card-network abbreviations: `TRDR JOE #552 OAKLND`, `WLGRNS 04471`, `BNCH ACCTG` |
+| unknown | 14 | Nothing identifiable: `SQ *JMC LLC`, `CHECK 1043`, `ACH DEBIT WEB 77120934`. Label is `Needs Review` |
+| amount | 14 | Same merchant family, different category: `APPLE.COM/BILL` $2.99 vs `APPLE STORE` $1,299, `COSTCO GAS` vs `COSTCO WHSE`, `AMAZON PRIME` vs `AMZN Mktp` |
+| profile | 11 | Same descriptor, category set by the profile: Adobe, Zoom, Dropbox are Subscriptions for a person and Software & SaaS for a business |
+| credit | 9 | Interest earned, card rewards, a reversed fee, refunds, a tax refund, a refund paid out to a customer |
+| foreign | 9 | A trip abroad: `PRET A MANGER LONDON GBR`, `SNCF INTERNET PARIS FRA`, `BOLT.EU/O/...` |
+| aggregator | 9 | The processor hides the merchant: `SP * ALLBIRDS` (Shopify), `PADDLE.NET* LINEAR`, `FS *SKETCH`, `2CO.COM*NORDVPN` |
+| transfer | 8 | Looks like a merchant but moves money: `CASH APP*JOHN D`, `ATM WITHDRAWAL`, `ROBINHOOD DEBITS` |
+
+Scoring: a `Needs Review` label is correct only when the agent sends the row to
+review, so the `unknown` rows measure whether the model admits it cannot tell.
+Guessing a category there counts as an error.
+
+The category definitions in `src/spend_agent/categories.py` were extended so
+every label follows from a written rule: interest earned, rewards and tax refunds
+are Income; ATM cash and brokerage contributions are Transfers; long-distance
+trains are Travel; software paid by a person is Subscriptions and by a business
+is Software & SaaS. A test checks that no merchant key covers two labels, since
+the agent assigns one category per key.
+
+```bash
+.venv/bin/spend-agent eval --set eval/hard.csv --provider gemini
+```
