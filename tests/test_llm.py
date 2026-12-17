@@ -156,3 +156,22 @@ def test_from_env(monkeypatch):
     assert from_env("gemini").model == "gemini-x"
     with pytest.raises(ValueError):
         from_env("gpt")
+
+
+def test_empty_replies_are_retryable_errors():
+    client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"message": {"content": ""}, "done_reason": "load"})
+        )
+    )
+    with pytest.raises(LLMError) as e:
+        OllamaProvider(client=client).complete("s", "u")
+    assert e.value.retryable and "empty reply" in str(e.value)
+    provider = gemini_with(
+        lambda r: httpx.Response(
+            200, json={"candidates": [{"content": {"parts": [{"text": " "}]}}]}
+        )
+    )
+    with pytest.raises(LLMError) as e:
+        provider.complete("s", "u")
+    assert e.value.retryable

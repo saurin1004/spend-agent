@@ -113,6 +113,8 @@ class GeminiProvider:
                 "finishReason"
             )
             raise LLMError(f"gemini returned no text ({reason})", retryable=False) from e
+        if not text.strip():
+            raise LLMError("gemini returned an empty reply", retryable=True)
         usage = data.get("usageMetadata", {})
         return LLMResponse(
             text=text,
@@ -156,6 +158,13 @@ class OllamaProvider:
             raise LLMError(f"ollama not reachable at {self.host}: {e}", retryable=True) from e
         _raise_for_status(resp, "ollama")
         data = resp.json()
+        if not data.get("message", {}).get("content", "").strip():
+            # Seen under memory pressure: the runner restarts and the reply comes back
+            # empty. That is a provider failure to retry, not a reply to parse.
+            raise LLMError(
+                f"ollama returned an empty reply (done_reason={data.get('done_reason')})",
+                retryable=True,
+            )
         return LLMResponse(
             text=data["message"]["content"],
             input_tokens=data.get("prompt_eval_count", 0),
